@@ -4,8 +4,10 @@ import net.fabricmc.api.ModInitializer;
 
 import net.minecraft.resources.Identifier;
 
+import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
 
 public class SomeAdvancements implements ModInitializer {
 	public static final String MOD_ID = "some-advancements";
@@ -24,7 +26,7 @@ public class SomeAdvancements implements ModInitializer {
 		LOGGER.info("Hello Fabric world!");
 	}
 
-	public static Identifier id(String path) {
+	public static Identifier id(@NonNull String path) { // changed to NonNull
 		return Identifier.fromNamespaceAndPath(MOD_ID, path);
 	}
 }
