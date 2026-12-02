@@ -31,8 +31,8 @@ public class SomeAdvancementsDataGenerator implements DataGeneratorEntrypoint {
 
 		protected AdvancementsProvider(FabricPackOutput dataGenerator) {
             super(dataGenerator, registryLookup);
+			
 		
-        
  		@Override
 		public void generateAdvancement(Consumer<Advancement> consumer) { // issues with "void" throughout
             AdvancementEntry rootAdvancement = Advancement.Builder.create()
