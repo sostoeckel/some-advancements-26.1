@@ -22,7 +22,7 @@ public class SomeAdvancementsDataGenerator implements DataGeneratorEntrypoint {
 	
 	@Override
 	public void onInitializeDataGenerator(@NonNull FabricDataGenerator fabricDataGenerator) {
-		FabricDataGenerator.Pack pack = generator.createPack();
+		FabricDataGenerator.Pack pack = generator.createPack(); // generator needs to be something else, not sure what
  
     	pack.addProvider(AdvancementsProvider::new);
 	}
@@ -34,8 +34,9 @@ public class SomeAdvancementsDataGenerator implements DataGeneratorEntrypoint {
 		
         
  		@Override
-		public void generateAdvancement(Consumer<Advancement> consumer) {
+		public void generateAdvancement(Consumer<Advancement> consumer) { // issues with "void" throughout
             AdvancementEntry rootAdvancement = Advancement.Builder.create()
+				// test advancement, pasted from fabric site
                     .display(
                             Items.DIRT, // The display icon
                             Text.literal("Your First Dirt Block"), // The title
@@ -60,7 +61,7 @@ public class SomeAdvancementsDataGenerator implements DataGeneratorEntrypoint {
 
 		@Override
 		public void generateAdvancement(@NonNull Provider registryLookup, @NonNull Consumer<AdvancementHolder> consumer) {
-			// TODO Auto-generated method stub
+			// TODO Auto-generated method stub, add stuff later
 			throw new UnsupportedOperationException("Unimplemented method 'generateAdvancement'");
 		}
 	}
