@@ -53,7 +53,6 @@ public class SomeAdvancementsDataGenerator implements DataGeneratorEntrypoint {
                 .build(consumer, "MOD_ID" + "/root");
         }
     }
- 
         public void generateAdvancement(Consumer<Advancement> consumer) {
             // 
             // We will create our custom advancements here...
