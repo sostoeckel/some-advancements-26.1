@@ -6,6 +6,9 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementType;
 import net.minecraft.advancements.criterion.InventoryChangeTrigger;
+import net.minecraft.advancements.criterion.UsedTotemTrigger;
+import net.minecraft.advancements.criterion.UsingItemTrigger;
+import net.minecraft.client.renderer.item.properties.numeric.UseDuration;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -16,16 +19,14 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
 class AdvancementsProvider extends FabricAdvancementProvider {
-//    private static final CompletableFuture<HolderLookup.Provider> registryLookup = ;
 
     public AdvancementsProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registryLookup) {
         super(output, registryLookup);
     }
 
-
-    @Override
+    @Override // ignore all the yellow
     public void generateAdvancement(HolderLookup.Provider provider, Consumer<AdvancementHolder> consumer) {
-        AdvancementHolder getDirt = Advancement.Builder.advancement()
+        AdvancementHolder getDirt = Advancement.Builder.advancement() // example advancement
                 .display(
                         Items.DIRT, // The display icon
                         Component.literal("Your First Dirt Block"), // The title
@@ -40,6 +41,21 @@ class AdvancementsProvider extends FabricAdvancementProvider {
                 .addCriterion("got_dirt", InventoryChangeTrigger.TriggerInstance.hasItems(Items.DIRT))
                 // Give the advancement an id
                 .save(consumer, String.valueOf(Identifier.fromNamespaceAndPath(SomeAdvancements.MOD_ID, "get_dirt")));
+                LOGGER.info(getDirt.toString()); // to get yellow out so I can read it
 
-    }
+        AdvancementHolder isItWarden = Advancement.Builder.advancement()
+                .display(
+                    Items.WARDEN_SPAWN_EGG,
+                    Component.literal("Is it a Warden?"),
+                    Component.literal("Yep."),
+                    Identifier.withDefaultNamespace("gui/advancements/backgrounds/adventure"),
+                    AdvancementType.TASK,
+                    true,
+                    true,
+                    false
+                )
+                .addCriterion("use_spyglass", UsingItemTrigger.TriggerInstance.(Items.SPYGLASS))
+                .save(consumer, String.valueOf(Identifier.fromNamespaceAndPath(SomeAdvancements.MOD_ID, "use_spyglass")));
+                LOGGER.info(isItWarden.toString());
+    }           
 }
