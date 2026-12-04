@@ -6,6 +6,7 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementType;
 import net.minecraft.advancements.criterion.InventoryChangeTrigger;
+import net.minecraft.advancements.criterion.KilledByArrowTrigger;
 import net.minecraft.advancements.criterion.UsedTotemTrigger;
 import net.minecraft.advancements.criterion.UsingItemTrigger;
 import net.minecraft.client.renderer.item.properties.numeric.UseDuration;
@@ -57,5 +58,21 @@ class AdvancementsProvider extends FabricAdvancementProvider {
                 .addCriterion("use_spyglass", UsingItemTrigger.TriggerInstance.(Items.SPYGLASS)) // figure out trigger
                 .save(consumer, String.valueOf(Identifier.fromNamespaceAndPath(SomeAdvancements.MOD_ID, "use_spyglass")));
                 LOGGER.info(isItWarden.toString());
+
+        AdvancementHolder salmonballistic = Advancement.Builder.advancement() // salmonballistic
+                .display(
+                    Items.SALMON,
+                    Component.literal("Salmonballistic"),
+                    Component.literal("Fish fish fish fish fish."),
+                    Identifier.withDefaultNamespace("gui/advancements/backgrounds/adventure"),
+                    AdvancementType.TASK,
+                    true,
+                    true,
+                    false
+                )
+                .addCriterion("kill_salmon", KilledByArrowTrigger.TriggerInstance.(Items.CROSSBOW)) // figure out trigger
+                .save(consumer, String.valueOf(Identifier.fromNamespaceAndPath(SomeAdvancements.MOD_ID, "kill_salmon")));
+                LOGGER.info(salmonballistic.toString());
+        
     }           
 }
