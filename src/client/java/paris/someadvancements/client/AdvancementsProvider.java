@@ -43,7 +43,7 @@ class AdvancementsProvider extends FabricAdvancementProvider {
                 .save(consumer, String.valueOf(Identifier.fromNamespaceAndPath(SomeAdvancements.MOD_ID, "get_dirt")));
                 LOGGER.info(getDirt.toString()); // to get yellow out so I can read it
 
-        AdvancementHolder isItWarden = Advancement.Builder.advancement()
+        AdvancementHolder isItWarden = Advancement.Builder.advancement() // use spyglass to look at warden for this advancement
                 .display(
                     Items.WARDEN_SPAWN_EGG,
                     Component.literal("Is it a Warden?"),
@@ -54,7 +54,7 @@ class AdvancementsProvider extends FabricAdvancementProvider {
                     true,
                     false
                 )
-                .addCriterion("use_spyglass", UsingItemTrigger.TriggerInstance.(Items.SPYGLASS))
+                .addCriterion("use_spyglass", UsingItemTrigger.TriggerInstance.(Items.SPYGLASS)) // figure out trigger
                 .save(consumer, String.valueOf(Identifier.fromNamespaceAndPath(SomeAdvancements.MOD_ID, "use_spyglass")));
                 LOGGER.info(isItWarden.toString());
     }           

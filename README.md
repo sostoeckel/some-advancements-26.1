@@ -5,4 +5,4 @@ This is a mod made for fun, it adds advancements to Minecraft that my friends an
 
 ## License
 
-This template is available under the CC0 license.
+This template is available under the CC0 license. This template was created at https://fabricmc.net/develop/template/.
