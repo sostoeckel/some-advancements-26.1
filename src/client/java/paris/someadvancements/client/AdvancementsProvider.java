@@ -17,6 +17,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import paris.someadvancements.SomeAdvancements;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -30,6 +31,91 @@ import java.util.Optional;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import net.minecraft.advancements.criterion.EntityPredicate.Builder;
+import net.minecraft.core.HolderLookup.Provider;
+import net.minecraft.data.advancements.AdvancementSubProvider;
+import net.minecraft.data.recipes.packs.VanillaRecipeProvider;
+import net.minecraft.core.registries.Registries;
+
+import com.google.common.collect.Sets;
+import com.mojang.datafixers.util.Pair;
+import com.mojang.logging.LogUtils;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementRequirements;
+import net.minecraft.advancements.AdvancementType;
+import net.minecraft.advancements.Criterion;
+import net.minecraft.advancements.AdvancementRequirements.Strategy;
+import net.minecraft.advancements.criterion.DistancePredicate;
+import net.minecraft.advancements.criterion.EntityEquipmentPredicate;
+import net.minecraft.advancements.criterion.EntityPredicate;
+import net.minecraft.advancements.criterion.LightningBoltPredicate;
+import net.minecraft.advancements.criterion.TagPredicate;
+import net.minecraft.advancements.criterion.EntityPredicate.Builder;
+import net.minecraft.advancements.criterion.LootTableTrigger.TriggerInstance;
+import net.minecraft.advancements.criterion.MinMaxBounds.Doubles;
+import net.minecraft.advancements.criterion.MinMaxBounds.Ints;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.Vec3i;
+import net.minecraft.core.Holder.Reference;
+import net.minecraft.core.HolderLookup.Provider;
+import net.minecraft.core.HolderLookup.RegistryLookup;
+import net.minecraft.core.component.predicates.DataComponentPredicates;
+import net.minecraft.core.component.predicates.JukeboxPlayablePredicate;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.advancements.AdvancementSubProvider;
+import net.minecraft.data.recipes.packs.VanillaRecipeProvider;
+import net.minecraft.data.recipes.packs.VanillaRecipeProvider.TrimTemplate;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.raid.Raid;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList.Preset;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ComparatorBlock;
+import net.minecraft.world.level.block.CopperBulbBlock;
+import net.minecraft.world.level.block.CreakingHeartBlock;
+import net.minecraft.world.level.block.VaultBlock;
+import net.minecraft.world.level.block.entity.BannerPattern;
+import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
+import net.minecraft.world.level.block.entity.PotDecorations;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.CreakingHeartState;
+import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.level.storage.loot.predicates.AllOfCondition;
+import net.minecraft.world.level.storage.loot.predicates.AnyOfCondition;
+import net.minecraft.world.level.storage.loot.predicates.LocationCheck;
+import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
+import org.slf4j.Logger;
 
 
 class AdvancementsProvider extends FabricAdvancementProvider {
@@ -37,10 +123,16 @@ class AdvancementsProvider extends FabricAdvancementProvider {
     public AdvancementsProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registryLookup) {
         super(output, registryLookup);
     }
+    public void generate(final Provider registries, final Consumer<AdvancementHolder> output) {
+    
 
     @SuppressWarnings("null")
     @Override // ignore all the yellow
     public void generateAdvancement(HolderLookup.Provider provider, Consumer<AdvancementHolder> consumer) {
+        HolderLookup<EntityType<?>> entityTypes = registries.lookupOrThrow(Registries.ENTITY_TYPE);
+        HolderLookup<Item> items = registries.lookupOrThrow(Registries.ITEM);
+        HolderLookup<Block> blocks = registries.lookupOrThrow(Registries.BLOCK);
+        
         AdvancementHolder getDirt = Advancement.Builder.advancement() // example advancement
                 .display(
                         Items.DIRT, // The display icon
@@ -58,21 +150,6 @@ class AdvancementsProvider extends FabricAdvancementProvider {
                 .save(consumer, String.valueOf(Identifier.fromNamespaceAndPath(SomeAdvancements.MOD_ID, "get_dirt")));
                 LOGGER.info(getDirt.toString()); // to get yellow out so I can read it
 
-        AdvancementHolder isItWarden = Advancement.Builder.advancement() // use spyglass to look at warden for this advancement
-                .display(
-                    Items.WARDEN_SPAWN_EGG,
-                    Component.literal("Is it a Warden?"),
-                    Component.literal("Yep."),
-                    Identifier.withDefaultNamespace("gui/advancements/backgrounds/adventure"),
-                    AdvancementType.TASK,
-                    true,
-                    true,
-                    false
-                )
-                .addCriterion("use_spyglass", UsingItemTrigger.TriggerInstance.UsedTotemTrigger(itemLookup, Items.SPYGLASS)) // figure out trigger
-                .save(consumer, String.valueOf(Identifier.fromNamespaceAndPath(SomeAdvancements.MOD_ID, "use_spyglass")));
-                LOGGER.info(isItWarden.toString());
-
         AdvancementHolder salmonballistic = Advancement.Builder.advancement() // salmonballistic
                 .display(
                     Items.SALMON,
@@ -84,9 +161,26 @@ class AdvancementsProvider extends FabricAdvancementProvider {
                     true,
                     false
                 )
-                .addCriterion("kill_salmon", KilledByArrowTrigger.TriggerInstance.(Items.CROSSBOW)) // figure out trigger
+                .addCriterion("kill_salmon", KilledByArrowTrigger.TriggerInstance.useItems(itemLookup, Items.CROSSBOW)) // figure out trigger
                 .save(consumer, String.valueOf(Identifier.fromNamespaceAndPath(SomeAdvancements.MOD_ID, "kill_salmon")));
                 LOGGER.info(salmonballistic.toString());
+
+        AdvancementHolder isItWarden = Advancement.Builder.advancement()
+                .display(
+                    Items.SPYGLASS,
+                    Component.literal("Is it a Warden?"),
+                    Component.literal("Yep."),
+                    Identifier.withDefaultNamespace("gui/advancements/backgrounds/adventure"),
+                    AdvancementType.TASK,
+                    true,
+                    true,
+                    false
+                )
+            .addCriterion("spyglass_at_warden", lookAtThroughItem(
+                Builder.entity().of(entityTypes, EntityType.WARDEN), net.minecraft.advancements.criterion.ItemPredicate.Builder.item().of(items, Items.SPYGLASS))
+            )
+            .save(output, "adventure/spyglass_at_warden");
+            LOGGER.info(isItWarden.toString());
         
     }           
 }
