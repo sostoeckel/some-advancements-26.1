@@ -55,7 +55,7 @@ class AdvancementsProvider extends FabricAdvancementProvider {
                     true,
                     false
                 )
-                .addCriterion("use_spyglass", UsingItemTrigger.TriggerInstance.(Items.SPYGLASS)) // figure out trigger
+                .addCriterion("use_spyglass", UsingItemTrigger.TriggerInstance.usedItem(Items.SPYGLASS)) // figure out trigger
                 .save(consumer, String.valueOf(Identifier.fromNamespaceAndPath(SomeAdvancements.MOD_ID, "use_spyglass")));
                 LOGGER.info(isItWarden.toString());
 
@@ -65,7 +65,7 @@ class AdvancementsProvider extends FabricAdvancementProvider {
                     Component.literal("Salmonballistic"),
                     Component.literal("Fish fish fish fish fish."),
                     Identifier.withDefaultNamespace("gui/advancements/backgrounds/adventure"),
-                    AdvancementType.TASK,
+                    AdvancementType.GOAL,
                     true,
                     true,
                     false
