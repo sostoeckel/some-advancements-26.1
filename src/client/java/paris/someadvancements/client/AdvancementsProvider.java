@@ -190,8 +190,6 @@ class AdvancementsProvider extends FabricAdvancementProvider {
                     Builder.entity().of(entityTypes, EntityType.WARDEN), net.minecraft.advancements.criterion.ItemPredicate.Builder.item().of(items, Items.SPYGLASS))
                 )
                 .save(consumer, String.valueOf(Identifier.fromNamespaceAndPath(SomeAdvancements.MOD_ID, "is_warden")));
-                LOGGER.info(isItWarden.toString());
-
-        
+                LOGGER.info(isItWarden.toString());    
     }           
 }
