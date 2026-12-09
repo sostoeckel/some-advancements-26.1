@@ -14,10 +14,23 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import paris.someadvancements.SomeAdvancements;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
+
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
+import net.minecraft.core.Holder;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+
 
 class AdvancementsProvider extends FabricAdvancementProvider {
 
@@ -25,6 +38,7 @@ class AdvancementsProvider extends FabricAdvancementProvider {
         super(output, registryLookup);
     }
 
+    @SuppressWarnings("null")
     @Override // ignore all the yellow
     public void generateAdvancement(HolderLookup.Provider provider, Consumer<AdvancementHolder> consumer) {
         AdvancementHolder getDirt = Advancement.Builder.advancement() // example advancement
@@ -55,7 +69,7 @@ class AdvancementsProvider extends FabricAdvancementProvider {
                     true,
                     false
                 )
-                .addCriterion("use_spyglass", UsingItemTrigger.TriggerInstance.usedItem(Items.SPYGLASS)) // figure out trigger
+                .addCriterion("use_spyglass", UsingItemTrigger.TriggerInstance.UsedTotemTrigger(itemLookup, Items.SPYGLASS)) // figure out trigger
                 .save(consumer, String.valueOf(Identifier.fromNamespaceAndPath(SomeAdvancements.MOD_ID, "use_spyglass")));
                 LOGGER.info(isItWarden.toString());
 
