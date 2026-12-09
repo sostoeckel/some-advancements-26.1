@@ -150,7 +150,7 @@ class AdvancementsProvider extends FabricAdvancementProvider {
                 .save(consumer, String.valueOf(Identifier.fromNamespaceAndPath(SomeAdvancements.MOD_ID, "get_dirt")));
                 LOGGER.info(getDirt.toString()); // to get yellow out so I can read it
 
-        AdvancementHolder salmonballistic = Advancement.Builder.advancement() // salmonballistic
+        AdvancementHolder salmonballistic = Advancement.Builder.advancement() // salmonballistic advancement
                 .display(
                     Items.SALMON,
                     Component.literal("Salmonballistic"),
@@ -161,11 +161,12 @@ class AdvancementsProvider extends FabricAdvancementProvider {
                     true,
                     false
                 )
-                .addCriterion("kill_salmon", KilledByArrowTrigger.TriggerInstance.useItems(itemLookup, Items.CROSSBOW)) // figure out trigger
+                .rewards(net.minecraft.advancements.AdvancementRewards.Builder.experience(85)) // xp given
+                .addCriterion("kill_salmon", net.minecraft.advancements.criterion.KilledByArrowTrigger.TriggerInstance.crossbowKilled(items, Ints.exactly(5)))
                 .save(consumer, String.valueOf(Identifier.fromNamespaceAndPath(SomeAdvancements.MOD_ID, "kill_salmon")));
                 LOGGER.info(salmonballistic.toString());
 
-        AdvancementHolder isItWarden = Advancement.Builder.advancement()
+        AdvancementHolder isItWarden = Advancement.Builder.advancement() // Is It a Warden advancement
                 .display(
                     Items.SPYGLASS,
                     Component.literal("Is it a Warden?"),
@@ -176,11 +177,11 @@ class AdvancementsProvider extends FabricAdvancementProvider {
                     true,
                     false
                 )
-            .addCriterion("spyglass_at_warden", lookAtThroughItem(
-                Builder.entity().of(entityTypes, EntityType.WARDEN), net.minecraft.advancements.criterion.ItemPredicate.Builder.item().of(items, Items.SPYGLASS))
-            )
-            .save(output, "adventure/spyglass_at_warden");
-            LOGGER.info(isItWarden.toString());
+                .addCriterion("spyglass_at_warden", lookAtThroughItem(
+                    Builder.entity().of(entityTypes, EntityType.WARDEN), net.minecraft.advancements.criterion.ItemPredicate.Builder.item().of(items, Items.SPYGLASS))
+                )
+                .save(output, "adventure/spyglass_at_warden");
+                LOGGER.info(isItWarden.toString());
         
     }           
 }
