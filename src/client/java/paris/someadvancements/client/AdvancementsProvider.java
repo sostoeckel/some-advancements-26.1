@@ -120,15 +120,24 @@ import org.slf4j.Logger;
 
 class AdvancementsProvider extends FabricAdvancementProvider {
 
+    private static Criterion<net.minecraft.advancements.criterion.UsingItemTrigger.TriggerInstance> lookAtThroughItem(
+        final Builder lookingAt, final net.minecraft.advancements.criterion.ItemPredicate.Builder with
+    ) {
+        return net.minecraft.advancements.criterion.UsingItemTrigger.TriggerInstance.lookingAt(
+            Builder.entity().subPredicate(net.minecraft.advancements.criterion.PlayerPredicate.Builder.player().setLookingAt(lookingAt).build()), with
+        );
+    }
+
     public AdvancementsProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registryLookup) {
         super(output, registryLookup);
     }
     public void generate(final Provider registries, final Consumer<AdvancementHolder> output) {
-    
+      // TODO document why this method is empty
+    }
 
     @SuppressWarnings("null")
     @Override // ignore all the yellow
-    public void generateAdvancement(HolderLookup.Provider provider, Consumer<AdvancementHolder> consumer) {
+    public void generateAdvancement(HolderLookup.Provider provider, final Consumer<AdvancementHolder> consumer) {
         HolderLookup<EntityType<?>> entityTypes = registries.lookupOrThrow(Registries.ENTITY_TYPE);
         HolderLookup<Item> items = registries.lookupOrThrow(Registries.ITEM);
         HolderLookup<Block> blocks = registries.lookupOrThrow(Registries.BLOCK);
@@ -148,14 +157,14 @@ class AdvancementsProvider extends FabricAdvancementProvider {
                 .addCriterion("got_dirt", InventoryChangeTrigger.TriggerInstance.hasItems(Items.DIRT))
                 // Give the advancement an id
                 .save(consumer, String.valueOf(Identifier.fromNamespaceAndPath(SomeAdvancements.MOD_ID, "get_dirt")));
-                LOGGER.info(getDirt.toString()); // to get yellow out so I can read it
+                LOGGER.info(getDirt.toString());
 
         AdvancementHolder salmonballistic = Advancement.Builder.advancement() // salmonballistic advancement
                 .display(
                     Items.SALMON,
                     Component.literal("Salmonballistic"),
                     Component.literal("Fish fish fish fish fish."),
-                    Identifier.withDefaultNamespace("gui/advancements/backgrounds/adventure"),
+                    null,
                     AdvancementType.GOAL,
                     true,
                     true,
@@ -163,7 +172,7 @@ class AdvancementsProvider extends FabricAdvancementProvider {
                 )
                 .rewards(net.minecraft.advancements.AdvancementRewards.Builder.experience(85)) // xp given
                 .addCriterion("kill_salmon", net.minecraft.advancements.criterion.KilledByArrowTrigger.TriggerInstance.crossbowKilled(items, Ints.exactly(5)))
-                .save(consumer, String.valueOf(Identifier.fromNamespaceAndPath(SomeAdvancements.MOD_ID, "kill_salmon")));
+                .save(consumer, String.valueOf(Identifier.fromNamespaceAndPath(SomeAdvancements.MOD_ID, "salmonballistic")));
                 LOGGER.info(salmonballistic.toString());
 
         AdvancementHolder isItWarden = Advancement.Builder.advancement() // Is It a Warden advancement
@@ -171,7 +180,7 @@ class AdvancementsProvider extends FabricAdvancementProvider {
                     Items.SPYGLASS,
                     Component.literal("Is it a Warden?"),
                     Component.literal("Yep."),
-                    Identifier.withDefaultNamespace("gui/advancements/backgrounds/adventure"),
+                    null,
                     AdvancementType.TASK,
                     true,
                     true,
@@ -180,8 +189,9 @@ class AdvancementsProvider extends FabricAdvancementProvider {
                 .addCriterion("spyglass_at_warden", lookAtThroughItem(
                     Builder.entity().of(entityTypes, EntityType.WARDEN), net.minecraft.advancements.criterion.ItemPredicate.Builder.item().of(items, Items.SPYGLASS))
                 )
-                .save(output, "adventure/spyglass_at_warden");
+                .save(consumer, String.valueOf(Identifier.fromNamespaceAndPath(SomeAdvancements.MOD_ID, "is_warden")));
                 LOGGER.info(isItWarden.toString());
+
         
     }           
 }
